@@ -4,7 +4,7 @@
 
 ## 运行方法
 
-在包含 `main.py` 和 `requirements.txt` 的仓库根目录执行：
+在包含 `main.py`、`tasks.py`、`extension.py` 和 `requirements.txt` 的仓库根目录执行：
 
 ```sh
 python -m pip install -r requirements.txt
