@@ -1,0 +1,490 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+% This template can be modified according to the specific requirements of your experiment or project.
+% Produced by: Chao Fan and Kewei Ou, AI School of SZU
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\IfFontExistsTF{FandolSong-Regular.otf}{
+  \setCJKmainfont[BoldFont=FandolHei-Regular.otf]{FandolSong-Regular.otf}
+  \setCJKmonofont{FandolSong-Regular.otf}
+}{
+  \setCJKmainfont[BoldFont=SimHei]{SimSun}
+  \setCJKmonofont{SimSun}
+}
+\usepackage{indentfirst}
+\setlength{\parindent}{2em}
+\usepackage[hidelinks]{hyperref}
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{booktabs}    % 三线表
+\usepackage{amsmath}     % 数学公式
+\usepackage{array}       % 表格列格式
+\usepackage{graphicx}    % 插入图片
+\graphicspath{{../../outputs/}{outputs/}}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\newcommand{\reportimage}[2]{%
+  \includegraphics[width=#1]{#2}%
+}
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc,positioning} % 坐标计算与相对定位
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+\usepackage{xcolor}      % 红色标注个人贡献与可复现性信息
+\newcommand{\studenthighlight}[1]{\textcolor{red}{\textbf{#1}}}
+\usepackage{listings}
+\definecolor{studentcode}{RGB}{145,32,32}
+\lstdefinestyle{experimentcode}{
+  language=Python,
+  basicstyle=\small\ttfamily\color{studentcode},
+  backgroundcolor=\color{red!3},
+  frame=single,
+  rulecolor=\color{red!25},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true
+}
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+    
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{鸢尾花分类与决策边界可视化}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能专业}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{樊超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{蔡若欣}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681069}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年11月26日-12月6日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月6日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+
+\section{实验目的}
+
+在鸢尾花数据上用 Matplotlib 绘制分类区域、类别概率和三维决策平面。对同一组留出花朵比较逻辑回归与随机森林，定位误分集中在哪两类。对三维二分类模型，利用决策平面及其两侧的概率解释花瓣宽度如何影响模型判断。
+
+\section{实验环境与数据}
+
+实验在 Windows 环境下使用 Python~3.14.6、NumPy~2.5.5、Matplotlib~3.11.2 和 scikit-learn~1.9.1。Iris 数据集由 scikit-learn 提供，包含 $150$ 朵花，setosa、versicolor 和 virginica 各 $50$ 朵。不同任务的数据和特征配置见表\ref{tab:setup}。文中 $x_2$ 为萼片宽度，$x_3$ 为花瓣长度，$x_4$ 为花瓣宽度，单位均为厘米。
+
+\begin{table}[H]
+  \centering\small
+  \caption{模型、特征与数据划分}
+  \label{tab:setup}
+  \begin{tabular}{p{2.4cm}p{2.8cm}p{8.7cm}}
+    \toprule
+    任务 & 特征 & 数据与模型 \\
+    \midrule
+    任务一 & $(x_3,x_4)$ & $105$ 条训练、$45$ 条验证，各类分别有 $35$ 条与 $15$ 条。训练集拟合标准化器和两个分类器。 \\
+    任务二至四 & $(x_2,x_3,x_4)$ & 使用 versicolor 与 virginica 共 $100$ 条原始厘米测量拟合二项逻辑回归，以展示模型几何。 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{实验原理与总体流程}
+
+二维比较按类别分层划分数据，固定随机种子为 $42$，验证集占 $30\%$。逻辑回归最多迭代 $500$ 次，随机森林包含 $100$ 棵树并固定随机种子为 $42$。模型拟合、验证和查询采用同一个训练集标准化器，图中的坐标仍用厘米。两模型查询相同的 $120\times160$ 网格，$x_3\in[0.6,7.3]$，$x_4\in[-0.1,2.8]$。对每个探针，按 \texttt{classes\_} 对应模型返回的概率列，取最高概率所属类别，再把预测结果按网格形状重排。二维图叠加 $150$ 朵花的观测位置，验证准确率只统计留出的 $45$ 朵花。
+
+三维二分类使用原始厘米坐标。记模型线性得分为 $s=b+w_2x_2+w_3x_3+w_4x_4$，并令 $q=\Pr(\text{virginica}\mid x_2,x_3,x_4)=1/(1+\mathrm{e}^{-s})$。两个类别的概率依次为 $1-q$ 和 $q$。共有三种绘图用途，分别显示 $s=0$ 的平面、三维探针概率以及平面和概率的组合。
+
+
+\section{实现步骤说明与实验结果}
+
+
+\texttt{main.py} 负责读取数据、拟合模型并调用四个核心绘图函数。
+任务一至三的代码节选自 \texttt{tasks.py}，任务四节选自 \texttt{extension.py}。
+图表使用项目根目录 \texttt{outputs} 中的七张实际输出图。
+
+\noindent\textbf{准备步骤}
+
+\studenthighlight{打开项目根目录的 \texttt{tasks.py}，在文件开头导入绘图所需的模块，并定义类别顺序和配色。}
+
+\begin{lstlisting}[style=experimentcode]
+import numpy as np
+from matplotlib.cm import ScalarMappable
+from matplotlib.colors import ListedColormap
+
+SPECIES = ("setosa", "versicolor", "virginica")
+POINT_COLORS = ("#2166ac", "#b35806", "#762a83")
+REGION_COLORS = ("#deebf7", "#fee8c8", "#efedf5")
+\end{lstlisting}
+
+\noindent NumPy 用来生成坐标网格并整理预测数组。\texttt{ListedColormap}
+将三个类别映射到三种浅色背景，\texttt{ScalarMappable} 为三维概率图建立与散点相同的色标。
+三个常量按相同的类别顺序排列，深色用于实测点，浅色用于预测区域。
+
+\subsection{任务一：二维决策区域}
+
+\noindent\textbf{实验步骤}
+\begin{enumerate}
+  \item \studenthighlight{在 \texttt{plot\_regions} 中接收课程框架算好的二维网格及预测标签，用 \texttt{pcolormesh} 按类别给网格着色。}
+  \item \studenthighlight{按实测标签分组叠加花朵散点，统一两种模型的坐标范围、厘米单位和类别图例。}
+  \item \studenthighlight{运行两个模型的绘图并记录留出集正确数和误分数，核对两种模型共同误分的样本坐标。}
+\end{enumerate}
+
+\noindent\textbf{关键代码与说明}
+\begin{lstlisting}[style=experimentcode]
+ax.pcolormesh(
+    xx, yy, region, shading="nearest", vmin=-0.5, vmax=2.5,
+    cmap=ListedColormap(REGION_COLORS),
+)
+for class_id, name in enumerate(SPECIES):
+    rows = X[y == class_id]
+    ax.scatter(
+        rows[:, 0], rows[:, 1], s=27, c=POINT_COLORS[class_id],
+        edgecolors="white", linewidths=0.45, label=name,
+    )
+\end{lstlisting}
+\noindent \texttt{region} 保存各网格点的预测类别。色图范围覆盖 $-0.5$ 至 $2.5$，使标签 $0$、$1$、$2$ 各对应一种颜色。\texttt{X[y == class\_id]} 选出对应类别的实测花朵，再将散点叠加到分类背景上。
+
+\texttt{plot\_regions} 在花瓣长度与宽度平面上用浅色填充预测区域，用较深的散点标注实测类别。图\ref{fig:regions} 共用坐标范围和图例，蓝、橙和紫依次表示 setosa、versicolor 和 virginica。点和背景颜色不一致的位置可用于检查重叠区域，准确率以留出集预测为准。
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering\reportimage{\linewidth}{logistic_regions}\\[-0.2em]
+    \small (a) 逻辑回归
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering\reportimage{\linewidth}{forest_regions}\\[-0.2em]
+    \small (b) 随机森林
+  \end{minipage}
+  \caption{两种分类器的预测区域与实测花朵}
+  \label{fig:regions}
+\end{figure}
+
+线性逻辑回归的类别得分之差对两个特征是线性的，因此类别切换沿直线发生。随机森林将多棵树对特征的分割组合起来，图中可见沿坐标轴方向的阶梯状变化。两图在短而窄的花瓣区域都清楚分出 setosa。versicolor 与 virginica 在中部交界附近的测量位置相互接近，区域边界选择会影响这些花的分类。
+
+\begin{table}[H]
+  \centering\small
+  \caption{同一组 $45$ 朵留出花的验证结果}
+  \label{tab:validation}
+  \begin{tabular}{lrrrr}
+    \toprule
+    模型 & 正确数 & 误分数 & 总数 & 准确率 \\
+    \midrule
+    逻辑回归 & 41 & 4 & 45 & $91.11\%$ \\
+    随机森林 & 43 & 2 & 45 & $95.56\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表\ref{tab:validation} 中，随机森林多判对两朵，准确率相差约 $4.44$ 个百分点。两模型均将验证集的 $15$ 朵 setosa 全部判对，也都将 $(x_3,x_4)=(5.0,1.7)\,\mathrm{cm}$ 的实测 versicolor 判为 virginica，对应预测概率为 $0.547$ 和 $0.560$。逻辑回归把三朵 virginica 判为 versicolor，随机森林出现一例同向误分。
+
+\subsection{任务一：逐类二维概率}
+
+\noindent\textbf{实验步骤}
+\begin{enumerate}
+  \item \studenthighlight{核对两个模型的 \texttt{classes\_} 均为 $[0,1,2]$，在 \texttt{plot\_probabilities} 中按对应的物种名称提取三个概率层，为每个类别绘制一张填色图。}
+  \item \studenthighlight{为两种模型统一设置 $0$ 至 $1$ 的 Viridis 色标，并在各面板标出同一个探针 $A$。}
+  \item \studenthighlight{分别查询两种模型在 $A$ 处的三类概率，比较图中获胜类别与数值结果。}
+\end{enumerate}
+
+\noindent\textbf{关键代码与说明}
+\begin{lstlisting}[style=experimentcode]
+levels = np.linspace(0.0, 1.0, 21)
+for index, (ax, name) in enumerate(zip(axes, class_names)):
+    field = ax.contourf(
+        xx, yy, probabilities[..., index], levels=levels, cmap="viridis"
+    )
+    ax.scatter(
+        5.0, 1.2,
+        marker="D", s=45,
+        facecolors="white", edgecolors="black",
+        zorder=5,
+    )
+    ax.annotate(
+        "A", xy=(5.0, 1.2),
+        xytext=(6, 6), textcoords="offset points",
+        color="black", fontweight="bold",
+        bbox=dict(facecolor="white", edgecolor="none", pad=1.5),
+        zorder=6,
+    )
+    ax.figure.colorbar(field, ax=ax, ticks=[0, 0.25, 0.5, 0.75, 1],
+                       label="Predicted probability")
+\end{lstlisting}
+\noindent 数组的最后一维是类别。\texttt{probabilities[..., index]} 取出一个类别在整张网格上的概率。每个面板都有一条 $0$ 至 $1$ 的色条，白色菱形标记同一个探针 $A$。
+
+\texttt{plot\_probabilities} 从形状为 $120\times160\times3$ 的概率数组中选取各类的二维切片。图\ref{fig:logistic-prob} 与图\ref{fig:forest-prob} 的三个面板依次对应 setosa、versicolor、virginica。Viridis 色标统一为 $0$ 至 $1$，从深紫到黄表示概率升高。同一位置三个概率之和为 $1$，区域图显示概率最高的类别。
+
+\begin{figure}[H]
+  \centering\reportimage{\linewidth}{logistic_probabilities}
+  \caption{逻辑回归的三张类别概率图}
+  \label{fig:logistic-prob}
+\end{figure}
+
+\begin{figure}[H]
+  \centering\reportimage{\linewidth}{forest_probabilities}
+  \caption{随机森林的三张类别概率图}
+  \label{fig:forest-prob}
+\end{figure}
+
+白色菱形标记课件示例探针 $A=(5.0,1.2)\,\mathrm{cm}$。直接查询 $A$，逻辑回归给三类的概率依次为 $(0.013,0.847,0.140)$，随机森林给出 $(0.000,0.380,0.620)$，两个模型分别预测 versicolor 和 virginica。逻辑回归的概率在相邻位置平滑过渡，随机森林在探针跨过树的分割阈值时可能改用另一片叶节点的类别分布，因此在图中呈现分段变化。
+
+
+\subsection{任务二：三维决策平面}
+
+\noindent\textbf{实验步骤}
+\begin{enumerate}
+  \item \studenthighlight{在 \texttt{\_draw\_plane} 中读取课程框架拟合的二分类模型系数与截距，生成以厘米计的 $(x_2,x_3)$ 网格。}
+  \item \studenthighlight{令线性得分为零，按式\eqref{eq:plane} 计算网格上的 $x_4$ 坐标，并用 \texttt{plot\_surface} 绘制半透明平面。}
+  \item \studenthighlight{叠加两类实测花朵，设置三轴名称、单位和类别图例。}
+\end{enumerate}
+
+\noindent\textbf{关键代码与说明}
+\begin{lstlisting}[style=experimentcode]
+w2, w3, w4 = model.coef_[0]
+bias = model.intercept_[0]
+x2, x3 = np.meshgrid(
+    np.linspace(X[:, 0].min(), X[:, 0].max(), 61),
+    np.linspace(X[:, 1].min(), X[:, 1].max(), 61),
+)
+x4 = -(w2 * x2 + w3 * x3 + bias) / w4
+visible = (x4 >= X[:, 2].min()) & (x4 <= X[:, 2].max())
+ax.plot_surface(x2, x3, np.where(visible, x4, np.nan),
+                color="slategray", alpha=0.35, linewidth=0)
+\end{lstlisting}
+\noindent \texttt{visible} 选出花瓣宽度处于实测范围内的顶点，超出范围的顶点设为 \texttt{NaN}。半透明平面便于观察附近的实测点。
+
+\texttt{\_draw\_plane} 从二分类模型中读取系数和截距。由 $q=0.5$ 得 $s=0$，由于花瓣宽度的系数 $w_4$ 非零，在 $(x_2,x_3)$ 网格上可逐点求得
+\begin{equation}
+  x_4=-\frac{b+w_2x_2+w_3x_3}{w_4}.
+  \label{eq:plane}
+\end{equation}
+\noindent 拟合系数为 $w_2\approx-0.6069$、$w_3\approx2.7950$、$w_4\approx2.4374$，截距约为 $-15.9804$。用曲面绘制函数连接式\eqref{eq:plane} 的网格坐标得到图\ref{fig:boundary}。图例区分两类实测花朵，三轴均保留厘米单位。固定萼片宽度与花瓣长度时，随花瓣宽度增加，点从 $q<0.5$ 一侧移向 $q>0.5$ 一侧。固定萼片宽度时，花瓣越长，达到相同阈值所需的花瓣宽度越小。
+
+\begin{figure}[H]
+  \centering\reportimage{0.85\linewidth}{boundary_3d}
+  \caption{二分类逻辑回归的决策平面。橙色实心三角形为 versicolor，紫色实心正方形为 virginica}
+  \label{fig:boundary}
+\end{figure}
+
+图中的样本均参与模型拟合，可用于观察测量分布与平面的相对位置。式\eqref{eq:plane} 在测量范围内给出模型的分类分界。三维投影会让远近不同的点在画面上重叠，单个点归于哪一侧可以用模型得分 $s$ 判定。
+
+
+\subsection{任务三：三维概率探针}
+
+\noindent\textbf{实验步骤}
+\begin{enumerate}
+  \item \studenthighlight{在 \texttt{plot\_probability\_3d} 中沿三个特征轴分别取 $11$、$15$、$11$ 个值，组合成 $1815$ 个探针。}
+  \item \studenthighlight{将原始厘米坐标传入 \texttt{predict\_proba}，按 \texttt{classes\_} 定位 virginica 的概率列。}
+  \item \studenthighlight{按概率给探针着色，固定色标为 $0$ 至 $1$，并用空心黑框三角形和正方形叠加实测花朵。}
+\end{enumerate}
+
+\noindent\textbf{关键代码与说明}
+\begin{lstlisting}[style=experimentcode]
+axes_values = [
+    np.linspace(X[:, j].min(), X[:, j].max(), count)
+    for j, count in enumerate(counts)
+]
+grids = np.meshgrid(*axes_values, indexing="ij")
+probes = np.column_stack([grid.ravel() for grid in grids])
+virginica_col = list(model.classes_).index(2)
+q = model.predict_proba(probes)[:, virginica_col]
+points = ax.scatter(
+    *probes.T, c=q, cmap="viridis", vmin=0, vmax=1,
+    s=size, alpha=alpha, depthshade=False, linewidths=0,
+)
+\end{lstlisting}
+\noindent \texttt{counts} 在任务三取 $(11,15,11)$，生成 $1815$ 组三维坐标。按 \texttt{classes\_} 查找标签 $2$ 的概率，使用从深紫到黄的 Viridis 色图。空心黑框三角形和正方形分别表示实测 versicolor 和 virginica。
+
+\begin{figure}[H]
+  \centering\reportimage{0.90\linewidth}{probability_3d}
+  \caption{三维探针获得的 virginica 模型概率}
+  \label{fig:probability3d}
+\end{figure}
+
+当 $0<q<1$ 时，固定 $q$ 等价于 $s=\log(q/(1-q))$，其等值面与图\ref{fig:boundary} 的决策平面平行。沿平面法向，概率按 S 形曲线变化。约 $0.5$ 的中间色对应两个类别的概率接近，远离平面后模型的概率偏向 $0$ 或 $1$。探针是人为选取的组合坐标，色彩说明这些坐标的模型输出。实测点反映数据在三维空间中的分布。
+
+
+\subsection{任务四：固定两项特征，沿花瓣宽度穿过决策面}
+
+\noindent\textbf{实验步骤}
+\begin{enumerate}
+  \item \studenthighlight{在 \texttt{extension.py} 中复用三维绘图函数，将决策平面、概率探针和空心黑框实测点叠加到同一视图。}
+  \item \studenthighlight{固定 $x_2=3.00$ cm、$x_3=5.00$ cm，求出 $q=0.5$ 对应的宽度，并查询该宽度及两侧探针的概率。}
+  \item \studenthighlight{绘制 $q$ 随 $x_4$ 变化的截线，标出三个查询点和阈值，在三维图与截线间使用相同编号。}
+\end{enumerate}
+
+\noindent\textbf{关键代码与说明}
+\begin{lstlisting}[style=experimentcode]
+w2, w3, w4 = model.coef_[0]
+x2, x3 = 3.0, 5.0
+x4_tie = -(w2 * x2 + w3 * x3 + model.intercept_[0]) / w4
+
+selected_widths = np.array([1.20, x4_tie, 1.90])
+three_probes = np.column_stack((
+    np.full_like(selected_widths, x2),
+    np.full_like(selected_widths, x3),
+    selected_widths,
+))
+virginica_col = list(model.classes_).index(2)
+probability = model.predict_proba(three_probes)[:, virginica_col]
+
+
+widths = np.linspace(X[:, 2].min(), X[:, 2].max(), 240)
+profile = np.column_stack((
+    np.full_like(widths, x2),
+    np.full_like(widths, x3),
+    widths,
+))
+profile_q = model.predict_proba(profile)[:, virginica_col]
+
+profile_ax.plot(widths, profile_q, color="#22486b", linewidth=2.3)
+profile_ax.axhline(0.5, color="slategray", linestyle="--", linewidth=1)
+profile_ax.axvline(x4_tie, color="slategray", linestyle="--", linewidth=1)
+\end{lstlisting}
+\noindent \texttt{x4\_tie} 由式\eqref{eq:plane} 求得。右图用实测花瓣宽度范围内的 $240$ 个值画出概率曲线，再用虚线标出 $q=0.5$ 及对应的临界宽度。
+
+扩展用三个探针回答固定萼片宽度与花瓣长度时，花瓣加宽到多少会改变预测。按式\eqref{eq:plane} 固定 $(x_2,x_3)=(3.00,5.00)\,\mathrm{cm}$，解得临界花瓣宽度约为 $1.5698\,\mathrm{cm}$。图\ref{fig:extension} 左侧叠加平面、概率探针和空心黑框实测点，编号 $1$ 至 $3$ 对应表\ref{tab:probes} 的三个查询位置。右侧保持两项特征固定，画出 $q$ 随花瓣宽度 $x_4$ 变化的截线，虚线标出 $q=0.50$ 及临界宽度。
+
+\begin{figure}[H]
+  \centering\reportimage{\linewidth}{task4_extension}
+  \caption{三维决策面及固定萼片宽度与花瓣长度的概率截线}
+  \label{fig:extension}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \caption{$x_2=3.00\,\mathrm{cm}$、$x_3=5.00\,\mathrm{cm}$ 时的三个模型查询}
+  \label{tab:probes}
+  \begin{tabular}{lcl}
+    \toprule
+    花瓣宽度（cm） & $q=\Pr(\text{virginica})$ & 概率较高的类别 \\
+    \midrule
+    $1.20$ & $0.29$ & versicolor \\
+    临界宽度（约 $1.57$） & $0.50$ & 两类相同 \\
+    $1.90$ & $0.69$ & virginica \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这三个点是对同一已拟合模型的查询。花瓣宽度由 $1.20$ 增至约 $1.57\,\mathrm{cm}$ 时到达平面，再增至 $1.90\,\mathrm{cm}$ 后 virginica 的概率高于 versicolor。等概率平面把各位置的置信变化与预测类别的切换联系起来。
+
+
+\section{代码仓库与复现说明}
+
+为便于保存实验代码、管理版本和复现实验结果，本实验相关代码已保存至 GitHub 仓库：\studenthighlight{\url{https://github.com/pppc111/Iris-Classifier-Visualization}}。
+
+仓库包含课程提供的
+\texttt{main.py}、完成绘图函数的 \studenthighlight{\texttt{tasks.py}}、
+实现任务四的 \studenthighlight{\texttt{extension.py}}，
+以及依赖清单、七张实验图和实验报告源文件。
+
+
+Iris 数据集由 scikit-learn 提供。复现时，在项目根目录依次执行以下命令。
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python -B main.py --completed
+python -B extension.py
+\end{verbatim}
+
+第一条命令安装依赖。第二条命令运行课程框架，生成任务一至三的六张核心图。
+严格检查通过时，终端显示 \texttt{Unfinished plotting calls: 0}。
+第三条命令生成任务四的扩展图，并打印三个探针的坐标和预测概率。
+七张图均保存到 \texttt{outputs} 目录。
+
+复现结果可用以下数值核对。在固定的 $105/45$ 分层划分下，逻辑回归和
+随机森林分别判对 $41/45$ 和 $43/45$。任务四固定萼片宽度为
+$3.00\,\mathrm{cm}$、花瓣长度为 $5.00\,\mathrm{cm}$，得到花瓣宽度的
+分类临界值约为 $1.5698\,\mathrm{cm}$，此时 $P(\mathrm{virginica})=0.50$。
+
+
+\section{问题分析与总结}
+
+二维和三维调用分别使用三类与两类模型，直接沿用相同的概率列索引会取错类别。二维概率图按模型类别顺序排列，三维图按二分类模型的类别编号选取 virginica。本实验还将二维标准化步骤限制在模型输入，三维平面由原始厘米坐标下的系数计算，使图中的坐标与测量单位一致。
+
+二维模型的分歧主要出现在 versicolor 与 virginica 的交界附近。一次留出划分提供 45 个验证结果，可直接核对这批花的误分情况。三维图用全部 100 朵非 setosa 样本拟合形成，平面与概率探针用于解释模型在不同特征位置的响应。两种分析共同说明了读取分类图时应区分类别切换、模型概率和验证结果。
+
+\section{实现贡献与课程材料}
+
+实验实现包含二维决策区域与逐类概率绘图、三维决策面与概率探针绘图，以及叠加平面和带有标记探针的扩展示例。课程材料提供 Iris 数据加载、训练和验证划分、分类器拟合流程及绘图函数接口。使用AI辅助工具完成数据核对与报告整理。
+
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[thick] ($(current page.north west)+(2cm,-3cm)$)
+    rectangle ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+\vspace*{1cm}
+
+\noindent\textbf{指导教师批阅意见：}\par
+\vspace{7cm}
+
+\noindent\textbf{成绩评定：}\par
+\vspace{3cm}
+
+\begin{flushright}
+  \textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+  \textbf{年}\quad\quad\textbf{月}\quad\quad\textbf{日}\quad
+\end{flushright}
+\vspace{1cm}
+
+\noindent\textbf{备注：}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west,inner sep=0pt,text width=\dimexpr\paperwidth-4cm\relax]
+    at ($(current page.south west)+(2cm,3.1cm)$) {\small
+        注：1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+        \phantom{注：}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。};
+\end{tikzpicture}
+
+\end{document}
